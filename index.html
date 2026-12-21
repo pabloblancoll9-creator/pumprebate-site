@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat pump rebate checker: do you qualify for $10,000? (2027) | Heat Pump Rebate Check</title><meta name="description" content="Check your National Heat Pump Rebate amount ($10,000 or $2,000) and whether your heat pump model is eligible. Income limits by province, all eligible models."><link rel="canonical" href="https://pumprebate.ca/"><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap"><header><a class="brand" href="">Heat Pump Rebate Check</a><nav><a href="">Rebate checker</a><a href="income-limits/">Income limits</a><a href="brands/">Eligible models</a></nav></header>
+<h1>Do you qualify for the $10,000 heat pump rebate?</h1>
+<p class="lead">Canada's National Heat Pump Rebate pays up to $10,000, or $2,000 for households above the income limit. Check your amount and whether your heat pump model is on the eligible list, in two minutes.</p>
+<div class="card"><h2 style="margin-top:0">1. Your rebate amount</h2>
+<div class="row"><div><label for="prov">Province or territory</label><select id="prov"><option>Newfoundland and Labrador</option><option>Prince Edward Island</option><option>Nova Scotia</option><option>New Brunswick</option><option>Quebec</option><option>Ontario</option><option>Manitoba</option><option>Saskatchewan</option><option>Alberta</option><option>British Columbia</option><option>Nunavut</option><option>Northwest Territories</option><option>Yukon</option></select></div>
+<div><label for="size">People in your household</label><select id="size"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5 or more</option></select></div>
+<div><label for="inc">Household after-tax income ($)</label><input id="inc" type="number" min="0" step="1000" placeholder="line 23600 minus line 43500"></div></div>
+<div class="row"><div><label for="own">Do you own the home?</label><select id="own"><option value="y">Yes</option><option value="n">No, I rent</option></select></div>
+<div><label for="whole">Will the heat pump heat the whole home?</label><select id="whole"><option value="y">Yes</option><option value="n">No, one room or a part</option><option value="u">Not sure</option></select></div>
+<div><label for="date">Installation date</label><select id="date"><option value="after">1 Nov 2026 or later (or not yet installed)</option><option value="before">Before 1 Nov 2026</option></select></div></div>
+<div id="res" style="margin-top:14px"></div></div>
+<div class="card"><h2 style="margin-top:0">2. Is your heat pump model eligible?</h2>
+<label for="q">Type the outdoor unit model number or brand</label><input id="q" type="search" placeholder="e.g. 25VNA4 or Mitsubishi">
+<div id="mres" class="small" style="margin-top:8px">Loading the eligible list…</div></div>
+
+<h2>How the rebate works</h2><ul><li>Up to $10,000 below the income limit for your province and household size, $2,000 above it (<a href="income-limits/">see limits</a>).</li>
+<li>Heat pumps must be on Natural Resources Canada's eligible list, heat the whole home, and be installed by an HVAC contractor. Non-central systems need at least two new units.</li>
+<li>Installs from 1 November 2026 can qualify. The portal opens in early 2027; submit receipts within 6 months. One rebate per household.</li>
+<li>Covers homes heated today by oil, gas, propane, electricity, wood and more.</li></ul>
+<div class="info">Scam warning: the government warns about door-to-door and phone sellers using the rebate. You apply yourself on the official portal; no seller needs your SIN.</div>
+<script>
+const T={"Newfoundland and Labrador": [36434, 76704, 109064, 136629, 142622], "Prince Edward Island": [38831, 80899, 103071, 124644, 134232], "Nova Scotia": [38831, 80300, 103071, 125843, 131835], "New Brunswick": [38352, 78502, 104270, 127041, 131835], "Quebec": [42812, 88980, 116146, 145400, 151397], "Ontario": [46981, 92884, 119850, 146217, 158202], "Manitoba": [43146, 85693, 106667, 125843, 128240], "Saskatchewan": [45543, 92884, 112659, 134232, 133034], "Alberta": [50816, 99476, 123446, 145019, 152210], "British Columbia": [46981, 92884, 119850, 145019, 170187], "Nunavut": [82697, 128240, 128240, 137828, 146217], "Northwest Territories": [71431, 135431, 160599, 186966, 188165], "Yukon": [56090, 115056, 145019, 170187, 191760]};
+const $=id=>document.getElementById(id);
+function chk(){const p=$("prov").value,s=+$("size").value,inc=$("inc").value,lim=T[p][s-1];let h="";
+ if($("own").value==="n") h='<div class="no"><b>Not eligible as a renter.</b> The rebate is for homeowners. Your landlord could apply.</div>';
+ else if($("date").value==="before") h='<div class="no"><b>Probably not eligible.</b> Only installations from 1 November 2026 qualify.</div>';
+ else if(inc===""||isNaN(+inc)) h='<div class="warn">Your income limit for the $10,000 tier is <b>$'+lim.toLocaleString("en-CA")+'</b>. Enter your income to see your amount.</div>';
+ else if(+inc<=lim) h='<div class="ok"><b>You could get up to $10,000.</b> Your income is at or below the $'+lim.toLocaleString("en-CA")+' limit for '+s+(s==5?"+":"")+' people in '+p+'.</div>';
+ else h='<div class="ok"><b>You could get $2,000.</b> Your income is above the $'+lim.toLocaleString("en-CA")+' limit for the $10,000 tier.</div>';
+ if($("whole").value!=="y"&&$("own").value==="y") h+='<div class="warn" style="margin-top:8px">The heat pump must heat the whole home. A single ductless head in one room does not qualify; non-central systems need at least two new units.</div>';
+ $("res").innerHTML=h;}
+["prov","size","inc","own","whole","date"].forEach(i=>$(i).addEventListener("input",chk));chk();
+let M=[];fetch("data/models.json").then(r=>r.json()).then(d=>{M=d;$("mres").textContent=d.length.toLocaleString("en-CA")+" eligible outdoor models loaded. Start typing.";});
+const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
+$("q").addEventListener("input",ev=>{const q=norm(ev.target.value);if(q.length<3){$("mres").textContent="Type at least 3 characters.";return}
+ const hits=M.filter(m=>norm(m[0]).replace(/X/g,"").includes(q.replace(/X/g,""))||norm(m[0]).startsWith(q)||norm(m[1]).startsWith(q)).slice(0,30);
+ $("mres").innerHTML=hits.length?'<div class="ok" style="margin-bottom:8px">Found on the eligible list:</div>'+hits.map(m=>'<div><a href="models/'+m[2]+'/">'+m[1]+' '+m[0]+'</a> ('+m[3]+' combination'+(m[3]>1?"s":"")+')</div>').join(""):'<div class="warn">No match. Check the outdoor unit\'s full model number on its nameplate, or try fewer characters. Model numbers use * for any character.</div>';});
+</script>
+<footer>Heat Pump Rebate Check is an independent guide. It is not the Government of Canada and is not affiliated with it. Apply for the rebate only through the official Government of Canada portal; never give your SIN to a door-to-door seller. Eligible list last updated by Natural Resources Canada on 1 November 2026; this site checked 21 December 2026. Some links may earn us a referral fee from installers, which never changes eligibility results.</footer>
+</div></body></html>
