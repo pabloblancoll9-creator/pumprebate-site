@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat pump savings calculator Canada: payback after rebates | PumpRebate.ca</title><meta name="description" content="Estimate how much a heat pump saves versus oil, gas, propane or baseboard heat in your province, and the payback after federal and provincial rebates."><link rel="canonical" href="https://pumprebate.ca/savings/"><link rel="stylesheet" href="../style.css"><link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" href="../logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"></head>
+<body><div class="wrap"><header><a class="brand" href="../"><img src="../logo.svg" alt="">PumpRebate.ca</a><nav><a href="../">Rebate checker</a><a href="../rebates-by-province/">By province</a><a href="../savings/">Savings</a><a href="../brands/">Eligible models</a></nav></header>
+<h1>Heat pump savings calculator</h1>
+<p class="lead">Estimate what a heat pump would save on your heating bill and how fast it pays back after rebates.</p>
+<div class="card"><div class="row"><div><label for="sp">Province or territory</label><select id="sp"><option>Newfoundland and Labrador</option><option>Prince Edward Island</option><option>Nova Scotia</option><option>New Brunswick</option><option>Quebec</option><option>Ontario</option><option>Manitoba</option><option>Saskatchewan</option><option>Alberta</option><option>British Columbia</option><option>Nunavut</option><option>Northwest Territories</option><option>Yukon</option></select></div>
+<div><label for="sf">Heating now</label><select id="sf"><option value="oil">Heating oil</option><option value="gas">Natural gas</option><option value="propane">Propane</option><option value="elec">Electric baseboard</option></select></div>
+<div><label for="sc">Yearly heating cost now ($)</label><input id="sc" type="number" value="2500" step="100"></div></div>
+<div class="row"><div><label for="sk">Electricity price ($/kWh)</label><input id="sk" type="number" step="0.01"></div>
+<div><label for="su">Fuel price (<span id="unit">$/L</span>)</label><input id="su" type="number" step="0.01"></div>
+<div><label for="scop">Heat pump seasonal efficiency (COP)</label><input id="scop" type="number" step="0.1"></div></div>
+<div class="row"><div><label for="si">Installed cost ($)</label><input id="si" type="number" value="18000" step="500"></div>
+<div><label for="sr">Federal rebate ($)</label><select id="sr"><option value="2000">$2,000</option><option value="10000">Up to $10,000 (income-qualified)</option><option value="0">None</option></select></div>
+<div><label for="spr">Provincial rebate ($)</label><input id="spr" type="number" value="0" step="500"></div></div>
+<div id="sres" style="margin-top:14px"></div></div>
+<p class="small">Default prices and efficiencies are typical estimates by province, not quotes. Edit them to match your bills. Efficiency assumptions: oil furnace 80%, gas 92%, propane 90%, baseboard 100%. Energy content: oil 38.2 MJ/L, propane 25.3 MJ/L. Cold-climate heat pump seasonal COP 1.8 to 2.8 by climate; Manitoba Hydro uses 1.5 for very cold winters.</p>
+<p><a class="btn" href="../">Check your federal rebate</a> <a class="btn" href="../rebates-by-province/">See provincial rebates</a></p>
+<script>
+const EL={"Newfoundland and Labrador": 0.15, "Prince Edward Island": 0.19, "Nova Scotia": 0.2, "New Brunswick": 0.16, "Quebec": 0.085, "Ontario": 0.16, "Manitoba": 0.12, "Saskatchewan": 0.22, "Alberta": 0.27, "British Columbia": 0.14, "Nunavut": 0.35, "Northwest Territories": 0.4, "Yukon": 0.21},GA={"British Columbia": 18, "Alberta": 14, "Saskatchewan": 13, "Manitoba": 12, "Ontario": 15, "Quebec": 25},SC={"British Columbia": 2.8, "Alberta": 2.0, "Saskatchewan": 2.0, "Manitoba": 2.0, "Yukon": 1.8, "Northwest Territories": 1.8, "Nunavut": 1.8};
+const $=i=>document.getElementById(i);
+const F={oil:{gj:0.0382,eff:0.80,u:"$/L",d:1.75},gas:{gj:1,eff:0.92,u:"$/GJ",d:null},propane:{gj:0.0253,eff:0.90,u:"$/L",d:1.00},elec:{gj:0.0036,eff:1,u:"$/kWh",d:null}};
+function defs(){const p=$("sp").value,f=$("sf").value;$("sk").value=EL[p];$("scop").value=SC[p]||2.4;$("unit").textContent=F[f].u;
+ $("su").value=f==="gas"?(GA[p]||30):f==="elec"?EL[p]:F[f].d;$("su").disabled=(f==="elec");calc();}
+const m=v=>"$"+Math.round(v).toLocaleString("en-CA");
+function calc(){const f=F[$("sf").value],cost=+$("sc").value,price=+$("su").value,k=+$("sk").value,cop=+$("scop").value;
+ if(!(cost>0&&price>0&&k>0&&cop>0)){$("sres").innerHTML='<div class="warn">Fill in all the numbers.</div>';return}
+ const gj=cost/price*f.gj*f.eff,hp=gj*277.78/cop*k,sav=cost-hp,net=+$("si").value-(+$("sr").value)-(+$("spr").value);
+ let h='<div class="'+(sav>0?"ok":"no")+'"><b>Heat pump heating cost: about '+m(hp)+' a year.</b> That is '+(sav>0?m(sav)+' less':m(-sav)+' more')+' than now.</div>';
+ if(sav>0) h+='<div class="info" style="margin-top:8px">Cost after rebates: '+m(Math.max(net,0))+'. Payback: '+(net<=0?"immediate":(net/sav).toFixed(1)+' years')+'. Over 15 years you would save about '+m(sav*15-Math.max(net,0))+' after paying for the system.</div>';
+ $("sres").innerHTML=h;}
+["sp","sf"].forEach(i=>$(i).addEventListener("input",defs));["sc","sk","su","scop","si","sr","spr"].forEach(i=>$(i).addEventListener("input",calc));defs();
+</script>
+<footer>PumpRebate.ca is an independent guide. It is not the Government of Canada and is not affiliated with it. Apply for the rebate only through the official Government of Canada portal; never give your SIN to a door-to-door seller. Eligible list last updated by Natural Resources Canada on 1 November 2026; this site checked 21 December 2026. Some links may earn us a referral fee from installers, which never changes eligibility results.<br><a href="../about/">About and sources</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../income-limits/">Income limits</a></footer>
+</div></body></html>
